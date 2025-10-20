@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction du Modèle</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2, h3 {
+            color: #0056b3;
+        }
+        img {
+            display: block;
+            width: 80%;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        p, ul {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Construction du Modèle</h2>
+
+        <h3>ETL :</h3>
+        <p>
+            Étape essentielle d’un projet de data science, l’ETL peut être long et challengeant. Tout d’abord, on trouve, grâce à internet,
+            des données de qualité. Puis, on utilise principalement Excel ou Python avec Pandas pour le traitement de ces données. Le
+            format de date doit être le même, des arrondis et une normalisation doivent être également faits.
+        </p>
+        <p>
+            Pour finir, une visualisation des maximums et minimums ainsi que l’allure de nos données au cours du temps est essentielle
+            pour comprendre nos données.
+        </p>
+
+        <h3>Analyse des méthodes de prédiction : régression et autre (modèle simple)</h3>
+        <p>
+            Nous avons donc choisi de faire une régression afin de prédire notre variable continue qui est la consommation électrique
+            (en MWh). Une fois la valeur à expliquer récoltée, le nouveau point de départ est le nuage de points :
+        </p>
+        <p>
+            <strong>Consommation = fct (variables explicatives)</strong>
+        </p>
+        <p>
+            Ensuite, une approche intuitive est de superposer différentes méthodes de prévisions sur le nuage de points : (exemple sur la
+            température).
+        </p>
+
+        <img src="IMAGE/11.png" alt="Graphique régression température">
+
+        <p>
+            Nous voyons sur le graphe que le nuage de points et la courbe polynomiale ont l’air de correspondre pour le paramètre de la
+            température. Ce qui confirme notre hypothèse émise plus tôt dans l’analyse préliminaire. Ce modèle simple se confirme car
+            nous avons un bon R², un bon p-value, un bon graphe de résidu (voir l’application shiny).
+        </p>
+        <p>
+            Pour les autres valeurs telles que la moyenne de la nébulosité en France et la moyenne de l’humidité, les régressions
+            linéaires simples sont mauvaises et ne sont pas un bon modèle.
+        </p>
+        <p>
+            On a une première idée des modèles à tester, les valeurs des R² peuvent bien sûr être regardées. Cependant, on comprend vite
+            qu’un modèle multiple ne peut qu’être meilleur. (Une application complète avec toutes les infos est disponible pour le modèle
+            multiple).
+        </p>
+
+        <h3>Le modèle multiple</h3>
+        <p>
+            Pour affiner notre modèle de la température, nous avons choisi de faire une régression multiple. Une fois le jeu de données
+            au complet, on construit notre modèle en prenant en compte :
+        </p>
+        <ul>
+            <li>La matrice de corrélation pour détecter les multi corrélations (comme la durée de jour et la température).</li>
+            <li>Le choix forward, backward…</li>
+            <li>Les régressions (simples ou polynomiales).</li>
+            <li>Le jeu d'entraînement vs test du modèle.</li>
+            <li>Le graphe des résidus.</li>
+            <li>Le R² et la F-Statistique qui tranchent notre choix.</li>
+        </ul>
+        <p>
+            Nous avons une application Shiny dynamique dédiée à toute cette modélisation disponible sur notre site.
+        </p>
+
+        <h3>Notre modèle : résultats et critiques</h3>
+        <p>
+            Pour créer ce modèle, nous avons donc choisi de conserver la régression polynomiale de la température, ainsi que la durée de
+            la journée mais aussi la population et enfin les différents jours de la semaine.
+        </p>
+        <p>
+            Nous obtenons donc le modèle ci-dessous :
+        </p>
+
+        <img src="IMAGE/12.png" alt="Modèle résultats">
+        <img src="IMAGE/13.png" alt="Modèle graphiques">
+        <img src="IMAGE/14.png" alt="Modèle prédictions">
+
+        <h3>Critiques</h3>
+        <p>
+            D’un point de vue général, notre modèle a de bons résultats, avec un R² corrigé de 90,5% et des p-values très significatives.
+            Cependant, la matrice de corrélation nous a montré une corrélation entre la durée du jour et la température. Cela amplifie le
+            poids de cet effet. Enfin, notre modèle est naïf vis-à-vis d’autres phénomènes, comme la transition à la voiture électrique
+            et autres (politiques, sociétaux).
+        </p>
+    </div>
+</body>
+</html>

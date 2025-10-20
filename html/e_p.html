@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Étude Préliminaire</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2, h3 {
+            color: #0056b3;
+        }
+        img {
+            display: block;
+            width: 80%;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        p, ul {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Étude Préliminaire</h1>
+
+        <p>
+            Nous allons tout d’abord observer l’évolution des variables en fonction de la consommation. En premier lieu, la consommation
+            et la température. Nous voyons sur le graphique ci-dessous que la température et la consommation évoluent de manière inversée.
+        </p>
+
+        <img src="IMAGE/7.png" alt="Graphique consommation et température">
+
+        <p>
+            Nous supposons donc que la température a un impact important sur la consommation, mais aussi nous avons remarqué qu’il y a
+            une cinquantaine de pics de minimum local précisément les week-ends, comme le montrent les lignes bleues qui montrent les jours
+            correspondant à dimanche. Les jours de la semaine ont donc l'air d’avoir une incidence.
+        </p>
+
+        <p>
+            Cependant, pour la moyenne de la nébulosité ou bien même pour celle de l’humidité, on ne remarque rien de flagrant. Il semble
+            à première vue qu'il n’y ait pas de lien.
+        </p>
+
+        <img src="IMAGE/8.png" alt="Graphique humidité et nébulosité">
+
+        <p>
+            Nous allons donc voir s’il existe un lien entre les différentes variables que nous étudions.
+        </p>
+
+        <img src="IMAGE/9.png" alt="Graphique des corrélations">
+
+        <p>
+            On retrouve donc comme prévu une forte corrélation entre la consommation totale et la température comme observé toute à
+            l’heure. Mais aussi que la durée de la journée que nous n’avons pas vue plus haut a une forte corrélation. Cependant, la durée
+            de la journée est aussi corrélée avec la température du fait des cycles des saisons.
+        </p>
+
+        <p>
+            Nous allons donc nous concentrer pour notre étude sur la température, la durée de la journée et le jour de la semaine. Nous
+            conservons toutes les variables dans la suite de notre étude afin de pouvoir confirmer notre hypothèse.
+        </p>
+
+        <p>
+            Voir l’application Shiny pour plus de détails.
+        </p>
+    </div>
+</body>
+</html>

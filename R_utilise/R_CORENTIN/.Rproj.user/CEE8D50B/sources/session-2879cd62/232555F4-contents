@@ -1,0 +1,150 @@
+library(shiny)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+# Charger les données
+production_data <- prod_national_annuel_filiere_prod_national_annuel_filiere
+consumption_data <- read.csv("Consommation-annuelle-brute.csv")
+
+# Préparer les données
+colnames(consumption_data) <- c("Année", "Consommation_brute", "Consommation_corrigée", "Statut")
+merged_data <- merge(production_data, consumption_data, by = "Année")
+
+# Conversion des consommations en TWh
+merged_data <- merged_data %>%
+  mutate(
+    Consommation_brute_TWh = Consommation_brute / 1000,
+    Consommation_corrigée_TWh = Consommation_corrigée / 1000
+  )
+
+comparison_data <- merged_data %>%
+  select(Année, `Production totale (TWh)`, Consommation_brute_TWh, Consommation_corrigée_TWh) %>%
+  pivot_longer(cols = -Année, names_to = "Type", values_to = "Valeur")
+
+# Colonnes représentant les types d'énergie pour le camembert et les barres empilées
+categories <- c(
+  "Production thermique (TWh)",
+  "Production hydraulique (TWh)",
+  "Production nucléaire (TWh)",
+  "Production éolienne (TWh)",
+  "Production solaire (TWh)",
+  "Production bioénergies (TWh)"
+)
+
+# Interface utilisateur
+ui <- fluidPage(
+  titlePanel("Analyse de la Production et de la Consommation"),
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("textSize", "Taille du texte:", min = 8, max = 20, value = 12)
+    ),
+    mainPanel(
+      tabsetPanel(
+        tabPanel("Consommation Brute vs Corrigée",
+                 selectInput("yearInput", "Choisir une année:", choices = unique(merged_data$Année)),
+                 plotOutput("consumptionBarChart")),
+        tabPanel("Comparaison avec Production",
+                 selectInput("yearInputProd", "Choisir une année:", choices = unique(merged_data$Année)),
+                 plotOutput("comparisonBarChart")),
+        tabPanel("Production d'Énergie",
+                 selectInput("yearInputProdEnergy", "Choisir une année:", choices = unique(merged_data$Année)),
+                 plotOutput("pieChart"),
+                 plotOutput("stackedBarChart"))
+      )
+    )
+  )
+)
+
+# Serveur
+server <- function(input, output) {
+  
+  # Comparaison de la consommation brute et corrigée
+  output$consumptionBarChart <- renderPlot({
+    data_filtered <- merged_data %>% filter(Année == input$yearInput)
+    
+    # Créer un data frame long pour la consommation brute et corrigée
+    data_long <- data_filtered %>%
+      pivot_longer(
+        cols = c("Consommation_brute_TWh", "Consommation_corrigée_TWh"),
+        names_to = "Type",
+        values_to = "Valeur"
+      ) %>%
+      mutate(
+        Type = recode(Type, "Consommation_brute_TWh" = "Brute", "Consommation_corrigée_TWh" = "Corrigée")
+      )
+    
+    # Créer le graphique avec des légendes pour la consommation brute et corrigée
+    ggplot(data_long, aes(x = "Consommation", y = Valeur, fill = Type)) +
+      geom_bar(stat = "identity", position = "dodge") +
+      theme_minimal(base_size = input$textSize) +
+      labs(
+        title = "Comparaison Consommation Brute et Corrigée en TWh",
+        y = "Consommation (TWh)",
+        x = "",
+        fill = "Type de Consommation"  # Légende pour distinguer la consommation brute et corrigée
+      ) +
+      scale_fill_manual(values = c("Brute" = "blue", "Corrigée" = "green"))  # Associer les couleurs à la légende
+  })
+  
+  
+  
+  # Comparaison avec la production
+  output$comparisonBarChart <- renderPlot({
+    data_filtered <- comparison_data %>% filter(Année == input$yearInputProd)
+    
+    ggplot(data_filtered, aes(x = Type, y = Valeur, fill = Type)) +
+      geom_bar(stat = "identity", position = "dodge") +
+      theme_minimal(base_size = input$textSize) +
+      labs(title = "Production vs Consommation en TWh",
+           y = "Valeur (TWh)", x = "") +
+      scale_fill_brewer(palette = "Set1")
+  })
+  
+  # Production d'électricité : camembert
+  output$pieChart <- renderPlot({
+    yearly_data <- production_data %>% filter(Année == input$yearInputProdEnergy)
+    
+    # Réorganiser les données pour le camembert
+    data_long <- yearly_data %>%
+      pivot_longer(cols = all_of(categories), names_to = "Filiere", values_to = "Valeur") %>%
+      mutate(Percentage = Valeur / `Production totale (TWh)` * 100)
+    
+    ggplot(data_long, aes(x = "", y = Percentage, fill = Filiere)) +
+      geom_bar(stat = "identity", width = 1) +
+      coord_polar("y", start = 0) +
+      labs(title = paste("Répartition de la production énergétique en", input$yearInputProdEnergy),
+           fill = "Filière") +
+      theme_void() +
+      scale_fill_brewer(palette = "Set3") +
+      theme(
+        plot.title = element_text(size = input$textSize + 5, face = "bold"),
+        legend.title = element_text(size = input$textSize),
+        legend.text = element_text(size = input$textSize),
+        legend.key.size = unit(1.5, "cm")
+      ) +
+      geom_text(aes(label = paste0(round(Percentage, 1), "%")), color = "white", size = 6, position = position_stack(vjust = 0.5))
+  })
+  
+  # Diagramme en barres empilées pour la comparaison des années
+  output$stackedBarChart <- renderPlot({
+    yearly_data <- production_data %>% filter(Année %in% unique(production_data$Année))
+    
+    data_long <- yearly_data %>%
+      pivot_longer(cols = all_of(categories), names_to = "Filiere", values_to = "Valeur") %>%
+      mutate(Année = as.factor(Année))
+    
+    ggplot(data_long, aes(x = Année, y = Valeur, fill = Filiere)) +
+      geom_bar(stat = "identity", position = "stack") +
+      labs(title = "Comparaison de la production énergétique par année",
+           x = "Année", y = "Valeur (TWh)", fill = "Filière") +
+      theme_minimal(base_size = input$textSize) +
+      theme(
+        plot.title = element_text(size = input$textSize + 5, face = "bold"),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.title = element_text(size = input$textSize),
+        legend.text = element_text(size = input$textSize),
+        legend.key.size = unit(1.5, "cm")
+      )
+  })
+}

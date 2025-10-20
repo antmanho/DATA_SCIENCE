@@ -1,0 +1,144 @@
+# Charger les bibliothèques nécessaires
+library(shiny)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+
+# Charger le fichier CSV contenant les données de consommation et de production
+# Remplacez "consommation_data" par vos propres données
+data_consumption <- Consommation_annuelle_brute  # Remplacez par votre variable de données
+data_production <- prod_national_annuel_filiere_prod_national_annuel_filiere  # Remplacez par vos données de production
+
+# Réorganiser les données de consommation pour une comparaison facile
+data_long_consumption <- data_consumption %>%
+  pivot_longer(
+    cols = c("Consommation brute électricité (GWh) - RTE", "Consommation corrigée électricité (GWh) - RTE"),
+    names_to = "Type_Consommation",
+    values_to = "Valeur"
+  ) %>%
+  mutate(Année = as.factor(Année)) %>%  # Convertir Année en facteur
+  arrange(Année)
+
+# Assurez-vous que les deux jeux de données utilisent le même type pour "Année" avant de faire le join
+data_production <- data_production %>%
+  mutate(Année = as.factor(Année))  # Convertir aussi Année en facteur dans data_production
+
+# Ajouter la production totale dans les données de consommation
+data_long_consumption <- data_long_consumption %>%
+  left_join(data_production, by = "Année") %>%
+  mutate(Production_totale = `Production totale (TWh)` * 1000)  # Conversion en GWh
+
+# Interface utilisateur
+ui <- fluidPage(
+  titlePanel("Comparaison de la consommation d'électricité et de la production totale"),
+  
+  # Style CSS pour agrandir la fenêtre des onglets
+  tags$style(HTML("
+    .tabbable > .nav > li > a {
+      font-size: 18px;
+      padding: 15px;
+    }
+    .shiny-tabs-wrapper {
+      height: 600px; /* Ajuster la hauteur des onglets */
+    }
+  ")),
+  
+  # Interface regroupée dans un seul onglet
+  sidebarLayout(
+    sidebarPanel(
+      # L'onglet Camembert et Barres contient maintenant le selectInput
+      tabsetPanel(
+        tabPanel(
+          "🌀 Comparaison Consommation",
+          selectInput(
+            inputId = "year_consumption",
+            label = "Choisissez une année :",
+            choices = unique(data_long_consumption$Année)  # Liste triée des années
+          ),
+          textOutput("selectedYear_consumption"),  # Afficher l'année sélectionnée
+          plotOutput("barChart_consumption")
+        ),
+        tabPanel(
+          "📊 Comparaison Consommation et Production",
+          selectInput(
+            inputId = "year_comparison",
+            label = "Choisissez une année pour comparer la production et la consommation :",
+            choices = unique(data_long_consumption$Année)
+          ),
+          textOutput("selectedYear_comparison"),  # Afficher l'année sélectionnée
+          plotOutput("comparisonChart")
+        )
+      )
+    ),
+    mainPanel(
+      # L'affichage de l'année sélectionnée se trouve dans l'onglet correspondant
+    )
+  )
+)
+
+# Serveur
+server <- function(input, output) {
+  
+  # Afficher l'année sélectionnée dans l'onglet "Comparaison Consommation"
+  output$selectedYear_consumption <- renderText({
+    paste("Vous avez sélectionné l'année :", input$year_consumption)
+  })
+  
+  # Générer le diagramme en barres pour la consommation brute et corrigée
+  output$barChart_consumption <- renderPlot({
+    # Filtrer les données pour l'année sélectionnée
+    yearly_data_consumption <- data_long_consumption %>% filter(Année == input$year_consumption)
+    
+    # Créer le graphique en barres pour la consommation brute et corrigée
+    ggplot(yearly_data_consumption, aes(x = Type_Consommation, y = Valeur, fill = Type_Consommation)) +
+      geom_bar(stat = "identity", position = "dodge") +  # position "dodge" pour avoir les barres côte à côte
+      labs(
+        title = paste("Comparaison de la consommation d'électricité brute et corrigée en", input$year_consumption),
+        x = "Type de Consommation",
+        y = "Valeur (GWh)",
+        fill = "Type de Consommation"
+      ) +
+      theme_minimal() +
+      theme(
+        plot.title = element_text(size = 20, face = "bold"),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.title = element_text(size = 15),
+        legend.text = element_text(size = 14),
+        legend.key.size = unit(1.5, "cm")
+      )
+  })
+  
+  # Afficher l'année sélectionnée dans l'onglet "Comparaison Consommation et Production"
+  output$selectedYear_comparison <- renderText({
+    paste("Vous avez sélectionné l'année :", input$year_comparison)
+  })
+  
+  # Générer le graphique comparatif pour la consommation et la production totale
+  output$comparisonChart <- renderPlot({
+    # Filtrer les données pour l'année sélectionnée
+    yearly_data_comparison <- data_long_consumption %>% filter(Année == input$year_comparison)
+    
+    # Créer le graphique comparatif pour la consommation brute, corrigée et production totale
+    ggplot(yearly_data_comparison, aes(x = Type_Consommation, y = Valeur, fill = Type_Consommation)) +
+      geom_bar(stat = "identity", position = "dodge") +  # position "dodge" pour avoir les barres côte à côte
+      geom_bar(aes(x = "Production Totale", y = Production_totale, fill = "Production Totale"), 
+               stat = "identity", position = "dodge", color = "black", fill = "orange") +
+      labs(
+        title = paste("Comparaison Consommation et Production Totale en", input$year_comparison),
+        x = "Type de Consommation et Production",
+        y = "Valeur (GWh)",
+        fill = "Type de Consommation"
+      ) +
+      theme_minimal() +
+      theme(
+        plot.title = element_text(size = 20, face = "bold"),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.title = element_text(size = 15),
+        legend.text = element_text(size = 14),
+        legend.key.size = unit(1.5, "cm")
+      )
+  })
+}
+
+# Lancer l'application Shiny
+shinyApp(ui = ui, server = server)

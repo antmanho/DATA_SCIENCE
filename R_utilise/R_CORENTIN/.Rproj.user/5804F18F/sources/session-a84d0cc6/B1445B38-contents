@@ -1,0 +1,8 @@
+# Charger les bibliothèques nécessaires
+library(shiny)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+
+# Utiliser les données existantes
+data2 <- Consommation_annuelle_brute

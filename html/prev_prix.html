@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prévision des Paramètres</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      margin: 20px;
+    }
+    h1, h2, h3 {
+      color: #2c3e50;
+    }
+    p {
+      margin: 10px 0;
+    }
+    img {
+      display: block;
+      margin: 20px 0;
+      max-width: 100%;
+      height: auto;
+    }
+    .formula {
+      font-style: italic;
+      font-weight: bold;
+      color: #2980b9;
+    }
+  </style>
+</head>
+<body>
+ 
+
+  <h2>Prévision des prix/kWh à l’horizon 2050</h2>
+
+   <p>Ne trouvant pas d’API fiable pour obtenir ces projections, nous avons décidé d’effectuer une <strong>régression linéaire</strong> basée sur les données disponibles afin d’estimer ces prix.</p>
+
+  <h3>Régression linéaire avec les données disponibles :</h3>
+
+  <img src="IMAGE/reg-prix.PNG" alt="Graphique régression linéaire" />
+
+  <p>Cette méthode permet d’extrapoler la tendance des prix observés dans le passé pour fournir une estimation réaliste des valeurs futures.</p>
+</body>
+</html>
+

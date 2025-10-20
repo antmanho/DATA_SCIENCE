@@ -1,0 +1,70 @@
+library(shiny)
+library(ggplot2)
+library(dplyr)
+
+# Charger les données
+production_data <- read.csv("prod-national-annuel-filiere - prod-national-annuel-filiere.csv")
+consumption_data <- read.csv("Consommation-annuelle-brute.csv")
+
+# Préparer les données
+colnames(consumption_data) <- c("Année", "Consommation_brute", "Consommation_corrigée", "Statut")
+merged_data <- merge(production_data, consumption_data, by = "Année")
+
+# Conversion des consommations en TWh
+merged_data <- merged_data %>%
+  mutate(
+    Consommation_brute_TWh = Consommation_brute / 1000,
+    Consommation_corrigée_TWh = Consommation_corrigée / 1000
+  )
+
+comparison_data <- merged_data %>%
+  select(Année, `Production.totale..TWh.`, Consommation_brute_TWh, Consommation_corrigée_TWh) %>%
+  pivot_longer(cols = -Année, names_to = "Type", values_to = "Valeur")
+
+# Interface utilisateur
+ui <- fluidPage(
+  titlePanel("Analyse Production et Consommation"),
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("textSize", "Taille du texte:", min = 8, max = 20, value = 12)
+    ),
+    mainPanel(
+      tabsetPanel(
+        tabPanel("Consommation Brute vs Corrigée",
+                 selectInput("yearInput", "Choisir une année:", choices = unique(merged_data$Année)),
+                 plotOutput("consumptionBarChart")),
+        tabPanel("Comparaison avec Production",
+                 selectInput("yearInputProd", "Choisir une année:", choices = unique(merged_data$Année)),
+                 plotOutput("comparisonBarChart"))
+      )
+    )
+  )
+)
+
+# Serveur
+server <- function(input, output) {
+  output$consumptionBarChart <- renderPlot({
+    data_filtered <- merged_data %>% filter(Année == input$yearInput)
+    
+    ggplot(data_filtered, aes(x = "Consommation", fill = c("Brute", "Corrigée"))) +
+      geom_bar(aes(y = Consommation_brute_TWh), stat = "identity", position = "dodge", fill = "blue") +
+      geom_bar(aes(y = Consommation_corrigée_TWh), stat = "identity", position = "dodge", fill = "green") +
+      theme_minimal(base_size = input$textSize) +
+      labs(title = "Comparaison Consommation Brute et Corrigée en TWh",
+           y = "Consommation (TWh)", x = "")
+  })
+  
+  output$comparisonBarChart <- renderPlot({
+    data_filtered <- comparison_data %>% filter(Année == input$yearInputProd)
+    
+    ggplot(data_filtered, aes(x = Type, y = Valeur, fill = Type)) +
+      geom_bar(stat = "identity", position = "dodge") +
+      theme_minimal(base_size = input$textSize) +
+      labs(title = "Production vs Consommation en TWh",
+           y = "Valeur (TWh)", x = "") +
+      scale_fill_brewer(palette = "Set1")
+  })
+}
+
+# Lancer l'application
+shinyApp(ui = ui, server = server)

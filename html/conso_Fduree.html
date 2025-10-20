@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyse de la Crise Énergétique 2022-2023</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2, h3 {
+            color: #0056b3;
+        }
+        img {
+            display: block;
+            width: 80%;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        p, ul {
+            margin-bottom: 15px;
+        }
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Analyse de la Crise Énergétique 2022-2023</h1>
+
+        <h2>Choix de parametres</h2>
+        <p>Pour les prévisions nous nous sommes posés la question : qu'est-ce qui influencerait les personnes à consommer de l’électricité au quotidien ?</p>
+        <p>Cette partie expliquera notre démarche et notre raisonnement concernant ces variables. L’idée est de sélectionner des variables qui peuvent avoir un impact significatif.</p>
+
+        <h3>Température moyenne</h3>
+        <p>
+            Nous avons dans un premier temps dit que la température serait un facteur déterminant dans la consommation électrique en France.
+            En effet, les gens ont tendance à bien plus se chauffer en hiver. Même s'il existe différents types de chauffage comme le gaz ou
+            le fioul, le chauffage électrique est assez répandu pour augmenter la consommation d’électricité. Bien sûr, toutes ces
+            installations autre que le chauffage électrique nécessitent en partie de l’électricité.
+        </p>
+        <p>Dans nos données ce paramètre est exprimé en degré Celsius (°C).</p>
+
+        <h3>Pourcentage Humidité moyenne</h3>
+        <p>
+            Quand il pleut les personnes ont tendance à rester chez elles. Ils ont donc plus tendance à utiliser les appareils électriques
+            chez eux tels que les lampes, la télé, un ordinateur et j’en passe.
+        </p>
+        <p>Dans nos données ce paramètre est exprimé en un pourcentage (%).</p>
+
+        <h3>Pourcentage nébulosité moyenne</h3>
+        <p>
+            Nous avons aussi pensé que la quantité de nuages peut avoir un élément dans la détermination des personnes. En effet, qui dit
+            nuage, dit moins de luminosité donc possiblement des lumières allumées, possiblement un temps pluvieux donc possiblement une
+            augmentation.
+        </p>
+        <p>Dans nos données ce paramètre est exprimé en pourcentage (%).</p>
+
+        <h3>La durée du jour</h3>
+        <p>
+            Nos réflexions nous ont poussés à regarder si la durée du jour pouvait avoir une influence sur la consommation. En effet, qui dit
+            moins de soleil dit lumière plus longtemps allumée. C’est principalement pour cette raison que nous avons voulu regarder ce
+            paramètre.
+        </p>
+        <p>Dans nos données ce paramètre est exprimé en heure (h).</p>
+
+        <h3>Population</h3>
+        <p>
+            La population mondiale et française est croissante au fur et à mesure des années. Si y a plus de personnes, est-ce que la
+            consommation suivrait cette augmentation ? Nous savons aussi que la technologie évolue et qu’en quelques années les besoins
+            énergétiques des appareils peuvent changer. C’est pour cela que nous avons décidé de vérifier ce paramètre s'il était
+            significatif.
+        </p>
+        <p>Dans nos données ce paramètre est exprimé en millions.</p>
+
+    </div>
+</body>
+</html>

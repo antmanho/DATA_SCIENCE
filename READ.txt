@@ -1,0 +1,57 @@
+Votre Projet : Analyse et Prédiction des Crises Énergétiques en France
+🎯 Objectif Principal
+Développer un système complet d'analyse et de prédiction pour anticiper et prévenir les crises énergétiques en France, en s'appuyant sur des données open source et des modèles prédictifs.
+
+📊 Structure du Projet
+1. Analyse de la Crise 2022-2023
+
+Contexte : Étude approfondie de la crise énergétique hivernale 2022-2023
+Causes identifiées :
+Arrêt de 25 réacteurs nucléaires sur 56 (maintenance et problèmes techniques)
+Sécheresse historique réduisant la production hydraulique
+Impact économique de la guerre Ukraine-Russie
+Défaillances techniques imprévisibles
+2. Développement de Modèles Prédictifs
+
+Régression multiple avec sélection automatique des variables
+Paramètres analysés : température, population, prix, durée du jour
+Méthodes de sélection : Forward, Backward, Stepwise
+Applications interactives développées en R/Shiny
+3. Interface Web Complète
+
+Site web Node.js/Express pour présenter les résultats
+Applications interactives intégrées (4 graphiques dynamiques)
+Navigation structurée avec menu contextuel
+🛠 Technologies Utilisées
+Backend & Analyse
+
+R : Modélisation statistique et applications Shiny
+Node.js/Express : Serveur web et API
+CSV : Fusion de données météorologiques et de consommation
+Frontend
+
+HTML/CSS : Interface utilisateur responsive
+JavaScript : Interactivité et navigation
+Shiny Apps : Visualisations interactives
+📈 Résultats et Livrables
+Applications Interactives :
+
+Graphe interactif 1 : Comparaison production/consommation
+Graphe interactif 2 : Analyse des paramètres météorologiques
+Graphe interactif 3 : Modélisation de la consommation
+Graphe interactif 4 : Prédictions futures
+Modèles Prédictifs :
+
+Modèles de régression avec validation croisée
+Prédictions jusqu'en 2050 basées sur les scénarios climatiques
+Matrice de corrélation des variables explicatives
+🔍 Insights Clés
+La crise de 2022 n'était pas principalement due au gaz mais aux défaillances nucléaires et hydrauliques
+Tendance prédite légèrement décroissante de la consommation (réchauffement climatique)
+Nécessité de diversification énergétique pour la résilience
+💡 Innovation du Projet
+Approche holistique : Combine analyse historique et prédiction future
+Interface accessible : Vulgarisation scientifique via le web
+Outils interactifs : Permet l'exploration des données par l'utilisateur
+Open source : Utilise uniquement des données publiques
+Ce projet démontre une maîtrise complète du pipeline data science : de la collecte de données à la mise en production d'un système d'aide à la décision pour la politique énergétique française.

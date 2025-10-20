@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carré de divs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+        .welcome-section {
+            background-color: #f8f8f8;
+            padding: 50px 20px;
+            text-align: center;
+            color: #333;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            width: 90%;
+            height: calc(100vh - 150px); /* Adjusted height */
+            margin: 0 auto;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .div1, .div2, .div3, .div4 {
+            width: calc(45% - 5px); /* Adjusted width */
+            height: calc(45% - 5px); /* Adjusted height */
+            box-sizing: border-box;
+            position: relative;
+            margin: 5px;
+        }
+        .div2 img, .div3 img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .div2 img.active, .div3 img.active {
+            opacity: 1;
+        }
+        .faq-section {
+            width: 90%;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .faq-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .faq {
+            margin-bottom: 20px;
+        }
+        .faq h3 {
+            margin: 0 0 10px;
+        }
+        .faq p {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-section">
+        <h1>Bienvenue sur le le site d'analyse de la crise énérgetique en France et de prediction
+</h1>
+        <p>Ce site explore l'impact de la crise énergétique en France, notamment pendant l'hiver 2022-2023, et ps'interesse  à determiner une potentielle futur crise parr la determination d'un modele de consommation le plus précis possible.</p>
+    </div>
+
+    <div class="container">
+        <!-- Informations sur la problématique -->
+        <div class="div1">
+            <div class="faq">
+                <h3>Contexte</h3><br><br>
+                <p>
+                La France dépend de diverses sources d'énergie, notamment le nucléaire, l’hydraulique et l’éolien. Cependant, les crises internationales, les problèmes techniques, et les changements climatiques affectent l'équilibre entre production et consommation.</p>
+            </div>
+        </div>
+
+        <!-- Images relatives à la crise énergétique -->
+        <div class="div2">
+            <img src="IMAGE/1.jpg" alt="Crise énergétique 2022" class="active">
+            <img src="IMAGE/2.jpg" alt="Consommation énergétique">
+        </div>
+
+        <div class="div3">
+            <img src="IMAGE/3.jpg" alt="Approvisionnement en énergie" class="active">
+            <img src="IMAGE/4.jpg" alt="Production d'énergie en France">
+        </div>
+
+        <!-- Explication des objectifs et des livrables -->
+        <div class="div4">
+            <div class="faq">
+                <h3>Objectifs du projet</h3><br><br>
+                <p>Analyse de la Crise de l’énergie en hiver 2022-2023</p><br>
+                <p>Prédictions de la consommation énergétiques pour les prochaines années</p><br>
+                <p>Développement d'application interactive pour visualiser les données et les modèles prédictifs.</p>
+
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // Fonction pour gérer le changement d'images
+        const div2Images = document.querySelectorAll('.div2 img');
+        const div3Images = document.querySelectorAll('.div3 img');
+
+        let currentIndex2 = 0;
+        let currentIndex3 = 0;
+
+        // Ajouter la classe active immédiatement à la première image
+        div2Images[0].classList.add('active');
+        div3Images[0].classList.add('active');
+
+        function showNextImage(images, currentIndex) {
+            images[currentIndex].classList.remove('active');
+            currentIndex = (currentIndex + 1) % images.length;
+            images[currentIndex].classList.add('active');
+            return currentIndex;
+        }
+
+        setInterval(() => {
+            currentIndex2 = showNextImage(div2Images, currentIndex2);
+            currentIndex3 = showNextImage(div3Images, currentIndex3);
+        }, 6000); // Change image every 6 seconds
+    </script>
+</body>
+
+</html>

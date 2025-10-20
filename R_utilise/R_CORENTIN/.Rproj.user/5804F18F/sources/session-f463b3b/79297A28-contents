@@ -1,0 +1,168 @@
+# Charger les bibliothèques nécessaires
+library(shiny)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+
+# Utiliser les données existantes
+data <- prod_national_annuel_filiere_prod_national_annuel_filiere
+
+# Colonnes représentant les types d'énergie
+categories <- c(
+  "Production thermique (TWh)",
+  "Production hydraulique (TWh)",
+  "Production nucléaire (TWh)",
+  "Production éolienne (TWh)",
+  "Production solaire (TWh)",
+  "Production bioénergies (TWh)"
+)
+
+# Réorganiser et préparer les données pour ggplot2
+data_long <- data %>%
+  pivot_longer(
+    cols = all_of(categories),
+    names_to = "Filiere",
+    values_to = "Valeur"
+  ) %>%
+  mutate(
+    Percentage = Valeur / `Production totale (TWh)` * 100,
+    Année = as.numeric(Année)  # Convertir les années en format numérique pour trier
+  ) %>%
+  arrange(Année)  # Trier les années
+
+# Interface utilisateur
+ui <- fluidPage(
+  titlePanel("Répartition de la production électrique"),
+  
+  # Style CSS pour agrandir la fenêtre des onglets
+  tags$style(HTML("
+    .tabbable > .nav > li > a {
+      font-size: 18px;
+      padding: 15px;
+    }
+    .shiny-tabs-wrapper {
+      height: 600px; /* Ajuster la hauteur des onglets */
+    }
+  ")),
+  
+  # Interface regroupée dans un seul onglet
+  sidebarLayout(
+    sidebarPanel(
+      # L'onglet Camembert et Barres contient maintenant le selectInput
+      tabsetPanel(
+        tabPanel(
+          "Production d'électricité",
+          selectInput(
+            inputId = "year",
+            label = "Choisissez une année :",
+            choices = unique(data_long$Année)  # Liste triée des années
+          ),
+          textOutput("selectedYear"),  # Afficher l'année sélectionnée
+          plotOutput("pieChart"),
+          plotOutput("barChart")
+        ),
+        tabPanel(
+          "📊 Comparaison Énergétique",
+          plotOutput("stackedBarChart")
+        )
+      )
+    ),
+    mainPanel(
+      # L'affichage de l'année sélectionnée se trouve dans l'onglet correspondant
+    )
+  )
+)
+
+# Serveur
+server <- function(input, output) {
+  
+  # Afficher l'année sélectionnée dans l'onglet "Camembert et Barres"
+  output$selectedYear <- renderText({
+    paste("Vous avez sélectionné l'année :", input$year)
+  })
+  
+  # Générer le camembert
+  output$pieChart <- renderPlot({
+    # Filtrer les données pour l'année sélectionnée
+    yearly_data <- data_long %>% filter(Année == input$year)
+    
+    # Vérifier si des données existent pour l'année sélectionnée
+    if (nrow(yearly_data) == 0) {
+      return(NULL)  # Si aucune donnée n'est présente, ne pas afficher le graphique
+    }
+    
+    # Créer le graphique du camembert
+    ggplot(yearly_data, aes(x = "", y = Percentage, fill = Filiere)) +
+      geom_bar(stat = "identity", width = 1) +
+      coord_polar("y", start = 0) +
+      labs(
+        title = paste("Répartition de la production énergétique en", input$year),
+        fill = "Filière"
+      ) +
+      theme_void() +
+      scale_fill_brewer(palette = "Set3") +
+      theme(
+        plot.title = element_text(size = 20, face = "bold"),  # Agrandir le titre
+        legend.title = element_text(size = 15),  # Agrandir le titre de la légende
+        legend.text = element_text(size = 14),   # Agrandir le texte de la légende
+        legend.key.size = unit(1.5, "cm")  # Agrandir la taille des clés de légende
+      ) +
+      geom_text(
+        aes(label = paste0(round(Percentage, 1), "%")),  # Afficher le pourcentage avec 1 décimale
+        color = "white",  # Couleur du texte
+        size = 6,  # Taille du texte
+        position = position_stack(vjust = 0.5)  # Placer le texte au centre de chaque portion
+      )
+  })
+  
+  # Générer le diagramme en barres pour l'année sélectionnée
+  output$barChart <- renderPlot({
+    # Filtrer les données pour l'année sélectionnée
+    yearly_data <- data_long %>% filter(Année == input$year)
+    
+    # Créer le graphique en barres
+    ggplot(yearly_data, aes(x = Filiere, y = Valeur, fill = Filiere)) +
+      geom_bar(stat = "identity") +
+      labs(
+        title = paste("Répartition de la production énergétique (Barres) en", input$year),
+        x = "Filière",
+        y = "Valeur (TWh)",
+        fill = "Filière"
+      ) +
+      theme_minimal() +
+      theme(
+        plot.title = element_text(size = 20, face = "bold"),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.title = element_text(size = 15),
+        legend.text = element_text(size = 14),
+        legend.key.size = unit(1.5, "cm")
+      )
+  })
+  
+  # Générer le diagramme en barres empilées pour comparer les années
+  output$stackedBarChart <- renderPlot({
+    # Filtrer les données pour les années disponibles
+    yearly_data <- data_long %>% filter(Année %in% unique(data_long$Année))
+    
+    # Créer le graphique en barres empilées
+    ggplot(yearly_data, aes(x = as.factor(Année), y = Valeur, fill = Filiere)) +
+      geom_bar(stat = "identity", position = "stack") +
+      labs(
+        title = "Comparaison de la production énergétique par année",
+        x = "Année",
+        y = "Valeur (TWh)",
+        fill = "Filière"
+      ) +
+      theme_minimal() +
+      theme(
+        plot.title = element_text(size = 20, face = "bold"),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.title = element_text(size = 15),
+        legend.text = element_text(size = 14),
+        legend.key.size = unit(1.5, "cm")
+      )
+  })
+}
+
+# Lancer l'application Shiny
+shinyApp(ui = ui, server = server)

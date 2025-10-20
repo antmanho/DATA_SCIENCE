@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Variables Explicatives Prédites</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2, h3 {
+            color: #0056b3;
+        }
+        img {
+            display: block;
+            width: 80%;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        p, ul {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>C. Variables Explicatives Prédites</h2>
+        <p>
+            Pour prédire la consommation en fonction du temps, nous utiliserons un modèle défini comme suit :<br>
+            <strong>Consommation = f(paramètre1_prédit, paramètre2_prédit, …).</strong>
+        </p>
+        <p>
+            Avant tout, nous sélectionnons les paramètres qui nous semblent pertinents à étudier. Ensuite, nous tenterons de prédire ces
+            paramètres dans le temps, avec un horizon de prévision allant jusqu’en 2025.
+        </p>
+
+        <h3>1/ Température moyenne</h3>
+        <p>
+            Pour la température moyenne, nous avons utilisé les données fournies par Météo France. Ces données ont été transformées en un
+            fichier CSV contenant les valeurs prédites.
+        </p>
+
+        <h3>2/ Pourcentage Humidité moyenne</h3>
+        <p>
+            Concernant l'humidité moyenne, nous avions initialement prévu d'utiliser l'API OpenWeatherMap. Cependant, en raison d'un
+            problème technique avec l'API, il n'a pas été possible de récolter un jeu de données exploitable. Ce paramètre a donc été
+            exclu de notre analyse.
+        </p>
+
+        <h3>3/ Pourcentage nébulosité moyenne</h3>
+        <p>
+            De même, pour la nébulosité moyenne, nous avons tenté d'exploiter les données d'OpenWeatherMap. Toutefois, en raison des mêmes
+            contraintes liées à l'API, nous n'avons pas réussi à obtenir des données fiables. Par conséquent, ce paramètre n’a pas été
+            retenu.
+        </p>
+
+        <h3>4/ La durée du jour</h3>
+        <p>
+            Pour estimer la durée du jour, nous avons utilisé l'application RTE. À partir de ces données, un script Python a été développé
+            pour générer un fichier CSV contenant des prévisions sur la durée des journées (voir annexe).
+        </p>
+
+        <h3>5/ Prédiction Population</h3>
+        <p>
+            Tout d’abord, pour prédire la population, nous avons utilisé une régression linéaire sur le jeu de données en annexe entre
+            2010 et 2024 (World Bank Data). Ensuite, nous avons effectué une régression linéaire avec R :
+        </p>
+
+        <img src="IMAGE/10.png" alt="Graphique régression linéaire population">
+
+        <h3>6/ Jour de la semaine</h3>
+        <p>
+            L'activité en France le week-end n’est pas la même que la semaine. Des entreprises sont fermées le week-end, donc il est
+            possible d’avoir une baisse de la consommation. Nous nous sommes posés la question : est-ce que ce changement de mode de vie
+            pouvait avoir un véritable impact sur la consommation ?
+        </p>
+    </div>
+</body>
+</html>
